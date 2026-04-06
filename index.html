@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trắc nghiệm Tiếng Anh 9 - Unit 10</title>
+
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    background: linear-gradient(120deg,#43cea2,#185a9d);
+}
+.container{
+    max-width:1000px;
+    margin:20px auto;
+    background:white;
+    padding:20px;
+    border-radius:12px;
+}
+h2,h3{text-align:center;}
+input{
+    padding:10px;
+    margin:5px;
+    width:45%;
+}
+button{
+    padding:10px 15px;
+    margin:10px 5px;
+    border:none;
+    background:#27ae60;
+    color:white;
+    border-radius:6px;
+    cursor:pointer;
+}
+button:hover{background:#1e8449;}
+.question{margin:12px 0;}
+.correct{color:green;}
+.wrong{color:red;}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+th,td{
+    border:1px solid #ccc;
+    padding:6px;
+    text-align:center;
+}
+@media(max-width:600px){
+    input{width:100%;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="start">
+<h2>TRẮC NGHIỆM TIẾNG ANH 9 - UNIT 10</h2>
+<h3>Từ vựng & Nghĩa tiếng Việt</h3>
+<input id="name" placeholder="Họ tên">
+<input id="class" placeholder="Lớp"><br>
+<button onclick="startQuiz()">Bắt đầu</button>
+</div>
+
+<div class="container" id="quiz" style="display:none;"></div>
+<div class="container" id="result" style="display:none;"></div>
+
+<div class="container">
+<h3>Bảng tổng hợp</h3>
+<table>
+<thead>
+<tr>
+<th>STT</th><th>Họ tên</th><th>Lớp</th><th>Đúng</th><th>Điểm</th><th>Thời gian</th>
+</tr>
+</thead>
+<tbody id="table"></tbody>
+</table>
+<button onclick="clearData()">Xóa bảng</button>
+</div>
+
+<script>
+
+const vocab = [
+["natural wonder","kỳ quan thiên nhiên"],
+["explore","khám phá"],
+["explorer","nhà thám hiểm"],
+["exploration","sự khám phá"],
+["possess","sở hữu"],
+["possession","tài sản"],
+["admire","ngưỡng mộ"],
+["admirable","đáng ngưỡng mộ"],
+["admiring","ngưỡng mộ"],
+["admiration","sự ngưỡng mộ"],
+["palace","cung điện"],
+["slippery","trơn trượt"],
+["endanger","gây nguy hiểm"],
+["dangerous","nguy hiểm"],
+["danger","sự nguy hiểm"],
+["endangered","có nguy cơ tuyệt chủng"],
+["wildlife","động vật hoang dã"],
+["hesitate","do dự"],
+["hesitation","sự do dự"],
+["discover","khám phá"],
+["discovery","sự khám phá"],
+["urgent","khẩn cấp"],
+["urgency","sự khẩn cấp"],
+["access","truy cập"],
+["diversity","sự đa dạng"],
+["annual","hàng năm"],
+["paradise","thiên đường"],
+["permit","cho phép"],
+["permission","sự cho phép"],
+["permissive","dễ dãi"],
+["permissible","được phép"],
+["contribute","đóng góp"],
+["contribution","sự đóng góp"],
+["tourist","khách du lịch"],
+["tourism","du lịch"],
+["ecotourism","du lịch sinh thái"],
+["tour","chuyến du lịch"],
+["boost","thúc đẩy"],
+["unique","độc đáo"],
+["location","địa điểm"],
+["locate","định vị"],
+["environment","môi trường"],
+["environmentalist","nhà môi trường"],
+["environmental","thuộc môi trường"],
+["environmentally","về môi trường"],
+["courage","lòng dũng cảm"],
+["risky","rủi ro"],
+["develop","phát triển"],
+["developing","đang phát triển"],
+["developed","phát triển"],
+["development","sự phát triển"],
+["preserve","bảo tồn"],
+["preservation","sự bảo tồn"],
+["destroy","phá hủy"],
+["destruction","sự phá hủy"],
+["destructive","mang tính phá hoại"],
+["sustainable","bền vững"],
+["sustainability","tính bền vững"],
+["charming","quyến rũ"],
+["peak","đỉnh"],
+["snow-covered","phủ tuyết"],
+["landscape","phong cảnh"],
+["island","hòn đảo"],
+["eruption","sự phun trào"],
+["underwater","dưới nước"],
+["volcano","núi lửa"],
+["adventure","cuộc phiêu lưu"],
+["adventurer","nhà phiêu lưu"],
+["adventurous","ưa mạo hiểm"],
+["desert","sa mạc"],
+["sand dune","đụn cát"],
+["nomadic","du mục"],
+["camel","lạc đà"],
+["tourist attraction","điểm du lịch"],
+["magnificent","tráng lệ"],
+["stretch","trải dài"],
+["majestic","hùng vĩ"],
+["steep","dốc"],
+["rocky cliff","vách đá"],
+["valley","thung lũng"],
+["scenery","phong cảnh"],
+["consider","xem xét"],
+["occur","xảy ra"],
+["work of art","tác phẩm nghệ thuật"],
+["rainforest","rừng nhiệt đới"],
+["biodiversity","đa dạng sinh học"],
+["ecosystem","hệ sinh thái"],
+["logger","thợ đốn gỗ"],
+["territory","lãnh thổ"]
+];
+
+let questions = [];
+
+function shuffle(arr){
+    return arr.sort(()=>Math.random()-0.5);
+}
+
+function createQuestions(){
+    vocab.forEach(v=>{
+        let options = [v[1]];
+        while(options.length<4){
+            let rand = vocab[Math.floor(Math.random()*vocab.length)][1];
+            if(!options.includes(rand)) options.push(rand);
+        }
+        options = shuffle(options);
+        questions.push({
+            q:v[0],
+            a:options,
+            c:options.indexOf(v[1])
+        });
+    });
+}
+
+createQuestions();
+
+function startQuiz(){
+    let name=document.getElementById("name").value;
+    let cls=document.getElementById("class").value;
+    if(!name||!cls){alert("Nhập đủ thông tin");return;}
+
+    document.getElementById("start").style.display="none";
+    let quiz=document.getElementById("quiz");
+    quiz.style.display="block";
+
+    questions.forEach((q,i)=>{
+        let div=document.createElement("div");
+        div.className="question";
+        div.innerHTML=`<b>Câu ${i+1}: ${q.q}</b><br>`+
+        q.a.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${o}</label><br>`).join("");
+        quiz.appendChild(div);
+    });
+
+    quiz.innerHTML+=`<button onclick="submitQuiz()">Nộp bài</button>`;
+}
+
+function submitQuiz(){
+    let correct=0,html="";
+    questions.forEach((q,i)=>{
+        let ans=document.querySelector(`input[name=q${i}]:checked`);
+        let u=ans?Number(ans.value):-1;
+        if(u===q.c) correct++;
+        html+=`<p class="${u===q.c?'correct':'wrong'}">
+        Câu ${i+1}: ${u===q.c?'Đúng':'Sai'} (Đáp án: ${q.a[q.c]})
+        </p>`;
+    });
+
+    let score=(correct/questions.length*10).toFixed(2);
+
+    document.getElementById("quiz").style.display="none";
+    let res=document.getElementById("result");
+    res.style.display="block";
+    res.innerHTML=`<h2>Kết quả</h2>
+    <p>Đúng: ${correct}/${questions.length}</p>
+    <p>Điểm: ${score}</p>
+    ${html}
+    <button onclick="location.reload()">Làm lại</button>`;
+
+    save(correct,score);
+}
+
+function save(correct,score){
+    let data=JSON.parse(localStorage.getItem("quiz9"))||[];
+    data.push({
+        name:document.getElementById("name").value,
+        class:document.getElementById("class").value,
+        correct,score,
+        time:new Date().toLocaleString()
+    });
+    localStorage.setItem("quiz9",JSON.stringify(data));
+    loadTable();
+}
+
+function loadTable(){
+    let data=JSON.parse(localStorage.getItem("quiz9"))||[];
+    let tb=document.getElementById("table");
+    tb.innerHTML="";
+    data.forEach((d,i)=>{
+        tb.innerHTML+=`<tr>
+        <td>${i+1}</td>
+        <td>${d.name}</td>
+        <td>${d.class}</td>
+        <td>${d.correct}</td>
+        <td>${d.score}</td>
+        <td>${d.time}</td>
+        </tr>`;
+    });
+}
+
+function clearData(){
+    localStorage.removeItem("quiz9");
+    loadTable();
+}
+
+loadTable();
+
+</script>
+
+</body>
+</html>
